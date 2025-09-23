@@ -1,19 +1,12 @@
 import Link from "next/link";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
 
-export default function Home() {
+export default async function Home() {
+  const session = await getServerSession(authOptions);
+  const ctaHref = session?.user ? "/dashboard" : "/api/auth/signin";
   return (
     <div className="min-h-screen font-sans">
-      <header className="border-b">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="text-lg font-semibold">AI Interview Scheduler</div>
-          <nav className="flex items-center gap-4 text-sm">
-            <a className="hover:underline" href="/dashboard">Dashboard</a>
-            <a className="hover:underline" href="/settings/links">Booking Links</a>
-            <Link className="px-3 py-1.5 rounded bg-black text-white" href="/api/auth/signin">Sign in</Link>
-          </nav>
-        </div>
-      </header>
-
       <main className="max-w-6xl mx-auto px-6 py-16">
         <section className="text-center space-y-4">
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Schedule interviews in minutes, not days</h1>
@@ -21,7 +14,7 @@ export default function Home() {
             Connect Google Calendar, share a booking link, and let candidates pick a time that works. Auto reminders and one‑click rescheduling included.
           </p>
           <div className="flex items-center justify-center gap-3">
-            <Link className="px-5 py-2.5 rounded bg-black text-white" href="/api/auth/signin">Get started</Link>
+            <Link className="px-5 py-2.5 rounded bg-black text-white" href={ctaHref}>Get started</Link>
             <a className="px-5 py-2.5 rounded border" href="/settings/links">Create a link</a>
           </div>
         </section>

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
 type BookingLink = {
@@ -16,6 +16,13 @@ export default function BookingLinksSettings() {
   const [title, setTitle] = useState("");
   const [durationMin, setDurationMin] = useState<number>(30);
   const [timeZone, setTimeZone] = useState<string>(Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
+  const [timeZones, setTimeZones] = useState<string[]>([]);
+  const [tzOpen, setTzOpen] = useState(false);
+  const [tzQuery, setTzQuery] = useState("");
+  const filteredTimeZones = useMemo(() => {
+    const q = tzQuery.toLowerCase();
+    return q ? timeZones.filter((t) => t.toLowerCase().includes(q)) : timeZones;
+  }, [tzQuery, timeZones]);
   const [message, setMessage] = useState<string | null>(null);
 
   async function load() {
@@ -28,6 +35,23 @@ export default function BookingLinksSettings() {
 
   useEffect(() => {
     load();
+    // Populate time zone options from the runtime, fallback to common list
+    const tzs = ((Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.("timeZone") || [
+      "UTC",
+      "America/Los_Angeles",
+      "America/Chicago",
+      "America/New_York",
+      "Europe/London",
+      "Europe/Berlin",
+      "Asia/Singapore",
+      "Asia/Ho_Chi_Minh",
+      "Asia/Bangkok",
+      "Asia/Tokyo",
+      "Australia/Sydney",
+    ]) as string[];
+    setTimeZones(tzs);
+    setTzQuery(timeZone);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function createLink(e: React.FormEvent) {
@@ -51,7 +75,13 @@ export default function BookingLinksSettings() {
 
   return (
     <div className="max-w-2xl mx-auto p-6 space-y-6">
-      <h1 className="text-2xl font-semibold">Booking Links</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">Booking Links</h1>
+        <div className="flex items-center gap-2 text-sm">
+          <Link href="/dashboard" className="px-3 py-1.5 border rounded">Dashboard</Link>
+          <Link href="/settings/integrations" className="px-3 py-1.5 border rounded">Integrations</Link>
+        </div>
+      </div>
 
       <form onSubmit={createLink} className="border rounded p-4 space-y-3">
         <div>
@@ -63,9 +93,50 @@ export default function BookingLinksSettings() {
             <label className="block text-sm text-gray-600 mb-1">Duration (min)</label>
             <input type="number" min={15} step={5} className="w-full border rounded px-3 py-2" value={durationMin} onChange={(e) => setDurationMin(Number(e.target.value))} />
           </div>
-          <div className="flex-1">
+          <div className="flex-1 relative">
             <label className="block text-sm text-gray-600 mb-1">Time zone</label>
-            <input className="w-full border rounded px-3 py-2" value={timeZone} onChange={(e) => setTimeZone(e.target.value)} />
+            <div className="flex">
+              <input
+                className="w-full border rounded px-3 py-2"
+                placeholder="Search time zones"
+                value={tzQuery}
+                onChange={(e) => { setTzQuery(e.target.value); setTzOpen(true); }}
+                onFocus={() => setTzOpen(true)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    const exact = timeZones.find((t) => t.toLowerCase() === tzQuery.toLowerCase());
+                    const pick = exact || filteredTimeZones[0];
+                    if (pick) {
+                      setTimeZone(pick);
+                      setTzQuery(pick);
+                    }
+                    setTzOpen(false);
+                  } else if (e.key === "Escape") {
+                    setTzQuery(timeZone);
+                    setTzOpen(false);
+                  }
+                }}
+              />
+            </div>
+            {tzOpen && (
+              <div className="absolute z-10 mt-1 w-full max-h-60 overflow-auto rounded border bg-white shadow">
+                {filteredTimeZones.length === 0 && (
+                  <div className="px-3 py-2 text-sm text-gray-500">No matches</div>
+                )}
+                {filteredTimeZones.map((tz) => (
+                  <button
+                    type="button"
+                    key={tz}
+                    className="w-full text-left px-3 py-2 hover:bg-gray-50"
+                    onClick={() => { setTimeZone(tz); setTzQuery(tz); setTzOpen(false); }}
+                  >
+                    {tz}
+                  </button>
+                ))}
+              </div>
+            )}
+            
           </div>
         </div>
         <button type="submit" className="px-3 py-2 bg-black text-white rounded">Create link</button>

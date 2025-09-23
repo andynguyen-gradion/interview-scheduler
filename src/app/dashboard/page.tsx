@@ -15,7 +15,13 @@ export default async function Dashboard() {
 
   return (
     <div className="max-w-5xl mx-auto p-6 space-y-6">
-      <h1 className="text-2xl font-semibold">Dashboard</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">Dashboard</h1>
+        <div className="flex items-center gap-2 text-sm">
+          <Link href="/settings/links" className="px-3 py-1.5 border rounded">Create link</Link>
+          <Link href="/settings/integrations" className="px-3 py-1.5 border rounded">Integrations</Link>
+        </div>
+      </div>
       <section className="grid grid-cols-4 gap-4">
         <Stat label="Time to schedule (median)" value={`${data.stats?.medianTimeToScheduleHrs ?? "-"} h`} />
         <Stat label="Reschedule rate" value={`${data.stats?.rescheduleRatePct ?? 0}%`} />
