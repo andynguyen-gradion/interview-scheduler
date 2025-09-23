@@ -1,103 +1,69 @@
-import Image from "next/image";
+import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="min-h-screen font-sans">
+      <header className="border-b">
+        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="text-lg font-semibold">AI Interview Scheduler</div>
+          <nav className="flex items-center gap-4 text-sm">
+            <a className="hover:underline" href="/dashboard">Dashboard</a>
+            <a className="hover:underline" href="/settings/links">Booking Links</a>
+            <Link className="px-3 py-1.5 rounded bg-black text-white" href="/api/auth/signin">Sign in</Link>
+          </nav>
         </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-6 py-16">
+        <section className="text-center space-y-4">
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Schedule interviews in minutes, not days</h1>
+          <p className="text-gray-600 max-w-2xl mx-auto">
+            Connect Google Calendar, share a booking link, and let candidates pick a time that works. Auto reminders and one‑click rescheduling included.
+          </p>
+          <div className="flex items-center justify-center gap-3">
+            <Link className="px-5 py-2.5 rounded bg-black text-white" href="/api/auth/signin">Get started</Link>
+            <a className="px-5 py-2.5 rounded border" href="/settings/links">Create a link</a>
+          </div>
+        </section>
+
+        <section className="mt-16 grid sm:grid-cols-3 gap-6">
+          <Feature title="Smart availability" desc="We check your calendar and suggest the best slots inside working hours." />
+          <Feature title="Auto reminders" desc="T‑24h and T‑1h reminders reduce no‑shows for both sides." />
+          <Feature title="One‑click reschedule" desc="Candidates can change a time via secure magic links." />
+        </section>
+
+        <section className="mt-16 grid md:grid-cols-3 gap-6">
+          <Step n="1" title="Connect calendar" desc="/settings/integrations → Google Calendar" />
+          <Step n="2" title="Create a link" desc="/settings/links → pick duration & timezone" />
+          <Step n="3" title="Share & book" desc="Send /book/[slug] to candidates" />
+        </section>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+
+      <footer className="border-t">
+        <div className="max-w-6xl mx-auto px-6 py-6 text-sm text-gray-600 flex items-center justify-between">
+          <span>© {new Date().getFullYear()} Interview Scheduler</span>
+          <a className="hover:underline" href="/dashboard">Dashboard</a>
+        </div>
       </footer>
+    </div>
+  );
+}
+
+function Feature({ title, desc }: { title: string; desc: string }) {
+  return (
+    <div className="border rounded p-5">
+      <div className="font-medium mb-1">{title}</div>
+      <div className="text-sm text-gray-600">{desc}</div>
+    </div>
+  );
+}
+
+function Step({ n, title, desc }: { n: string; title: string; desc: string }) {
+  return (
+    <div className="rounded border p-5">
+      <div className="text-xs text-gray-500 mb-1">Step {n}</div>
+      <div className="font-medium mb-1">{title}</div>
+      <div className="text-sm text-gray-600">{desc}</div>
     </div>
   );
 }
