@@ -176,3 +176,23 @@ model WebhookEvent {
   payload     Json
   receivedAt  DateTime @default(now())
 }
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String?
+  entityId   String?
+  metadata   Json?
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+}
+
+model ErrorLog {
+  id        String   @id @default(cuid())
+  message   String
+  stack     String?
+  context   Json?
+  createdAt DateTime @default(now())
+}

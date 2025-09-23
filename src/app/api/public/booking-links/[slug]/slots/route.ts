@@ -3,10 +3,10 @@ import { prisma } from "@/lib/prisma";
 import { getAuthorizedCalendarClient } from "@/lib/google";
 import { suggestSlotsFromBusy } from "@/lib/slots";
 
-type Params = { params: { slug: string } };
+type Params = { params: Promise<{ slug: string }> };
 
-export async function GET(_req: Request, { params }: Params) {
-  const { slug } = params;
+export async function GET(_req: Request, ctx: Params) {
+  const { slug } = await ctx.params;
   const link = await prisma.bookingLink.findUnique({ where: { slug } });
   if (!link) return NextResponse.json({ error: "Not found" }, { status: 404 });
 

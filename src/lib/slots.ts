@@ -6,7 +6,7 @@ import {
   min as minDate,
   parseISO,
 } from "date-fns";
-import { zonedTimeToUtc, utcToZonedTime } from "date-fns-tz";
+import { fromZonedTime as zonedTimeToUtc, toZonedTime as utcToZonedTime } from "date-fns-tz";
 
 export type Interval = { start: Date; end: Date };
 
@@ -70,8 +70,8 @@ export function buildWorkingWindows(
     if (isBefore(dayEndUtc, dayStartUtc)) continue;
 
     // clamp to [from, to]
-    const start = maxDate(dayStartUtc, from);
-    const end = minDate(dayEndUtc, to);
+    const start = maxDate([dayStartUtc, from]);
+    const end = minDate([dayEndUtc, to]);
     if (isBefore(end, start)) continue;
     windows.push({ start, end });
   }

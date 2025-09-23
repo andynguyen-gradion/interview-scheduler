@@ -3,11 +3,12 @@ import { prisma } from "@/lib/prisma";
 import { getAuthorizedCalendarClient } from "@/lib/google";
 import { buildICS } from "@/lib/ics";
 import { sendEmail } from "@/lib/mailer";
+import { writeAudit, writeError } from "@/lib/audit";
 
-type Params = { params: { slug: string } };
+type Params = { params: Promise<{ slug: string }> };
 
-export async function POST(req: Request, { params }: Params) {
-  const { slug } = params;
+export async function POST(req: Request, ctx: Params) {
+  const { slug } = await ctx.params;
   const body = (await req.json().catch(() => ({}))) as {
     candidateName?: string;
     candidateEmail?: string;
@@ -38,7 +39,9 @@ export async function POST(req: Request, { params }: Params) {
   if (conflicts.length > 0) {
     return NextResponse.json({ error: "slot_conflict", message: "Slot no longer available. Please pick another." }, { status: 409 });
   }
-  const event = await cal.events.insert({
+  let event;
+  try {
+    event = await cal.events.insert({
     calendarId: "primary",
     requestBody: {
       summary: link.title || "Interview",
@@ -54,7 +57,12 @@ export async function POST(req: Request, { params }: Params) {
     },
     conferenceDataVersion: 1,
     sendUpdates: "all",
-  });
+    });
+  } catch (e: unknown) {
+    const err = e as Error;
+    await writeError({ message: "google_event_insert_failed", stack: err.stack, context: { slug, start: body.start, end: body.end } });
+    return NextResponse.json({ error: "provider_error" }, { status: 502 });
+  }
 
   const providerEventId = event.data.id || undefined;
   const meetLink = event.data.hangoutLink || (event.data.conferenceData?.entryPoints?.[0]?.uri as string | undefined);
@@ -73,6 +81,7 @@ export async function POST(req: Request, { params }: Params) {
       rescheduleToken: `${Math.random().toString(36).slice(2)}-${Date.now()}`,
     },
   });
+  await writeAudit({ action: "interview.booked", entityType: "Interview", entityId: interview.id, metadata: { slug, candidateEmail: body.candidateEmail } });
 
   // Build ICS and send email to both candidate and organizer (fallback for non-Google)
   const ics = buildICS({
