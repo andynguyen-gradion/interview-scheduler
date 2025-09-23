@@ -27,7 +27,7 @@ export async function POST(req: Request) {
       });
       await prisma.reminder.update({ where: { id: r.id }, data: { status: "sent", sentAt: new Date() } });
       sent++;
-    } catch (e) {
+    } catch {
       // keep pending; will retry next run
     }
   }

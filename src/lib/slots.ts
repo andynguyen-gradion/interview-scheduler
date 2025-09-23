@@ -168,7 +168,7 @@ export function suggestSlotsFromBusy(
 
   const now = new Date();
   const notBefore = addMinutes(now, minLeadMin);
-  const from = params.from ? maxDate(params.from, notBefore) : notBefore;
+  const from = params.from ? maxDate([params.from, notBefore]) : notBefore;
   const to = params.to ?? addDays(from, days);
 
   const workingWindows = buildWorkingWindows({ timeZone, from, to, days, workingHours: params.workingHours });

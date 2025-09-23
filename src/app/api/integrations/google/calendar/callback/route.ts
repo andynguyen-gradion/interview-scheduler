@@ -28,7 +28,13 @@ export async function GET(req: Request) {
     accountEmail = (primary.data.id as string) || accountEmail;
   } catch {}
 
-  await storeTokensForUser(userId, tokens, accountEmail);
+  const safeTokens = {
+    refresh_token: tokens.refresh_token || undefined,
+    access_token: tokens.access_token || undefined,
+    expiry_date: typeof tokens.expiry_date === "number" ? tokens.expiry_date : undefined,
+    scope: tokens.scope,
+  };
+  await storeTokensForUser(userId, safeTokens, accountEmail);
 
   return NextResponse.redirect(`${origin}/settings/integrations?connected=google`);
 }
