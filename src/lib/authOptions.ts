@@ -19,7 +19,7 @@ export const authOptions: NextAuthOptions = {
       }
       return session;
     },
-    async signIn({ user, account, profile, email, credentials }) {
+    async signIn({ user }) {
       // Ensure org exists for new users using email domain
       const u = await prisma.user.findUnique({ where: { id: user.id } });
       if (!u) return true;

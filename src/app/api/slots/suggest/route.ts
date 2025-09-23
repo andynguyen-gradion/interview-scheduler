@@ -3,6 +3,7 @@ import { authOptions } from "@/lib/authOptions";
 import { getServerSession } from "next-auth";
 import { getAuthorizedCalendarClient } from "@/lib/google";
 import { suggestSlotsFromBusy } from "@/lib/slots";
+import { rerankSlotsLLM } from "@/lib/ai";
 
 type ReqBody = {
   durationMin: number;
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
   });
   const busy = fb.data.calendars?.[(body.calendarId ?? "primary")]?.busy ?? [];
 
-  const slots = suggestSlotsFromBusy(busy as { start: string; end: string }[], {
+  let slots = suggestSlotsFromBusy(busy as { start: string; end: string }[], {
     durationMin,
     timeZone,
     days: body.days,
@@ -49,7 +50,21 @@ export async function POST(req: Request) {
     maxSlots: body.maxSlots,
     stepMin: body.stepMin,
   });
-  return NextResponse.json({ slots, meta: { source: "google-freebusy", timeMin, timeMax } });
+  // AI rerank while preserving full slot objects (which include local field)
+  const minimal = slots.map((s) => ({ start: s.start, end: s.end }));
+  const ranked = await rerankSlotsLLM(minimal, { timeZone, durationMin });
+  const used = new Set<number>();
+  const reorder: typeof slots = [];
+  for (const r of ranked) {
+    const idx = minimal.findIndex((m, i) => !used.has(i) && m.start === r.start && m.end === r.end);
+    if (idx >= 0) {
+      used.add(idx);
+      reorder.push(slots[idx]);
+    }
+  }
+  for (let i = 0; i < slots.length; i++) if (!used.has(i)) reorder.push(slots[i]);
+  slots = reorder;
+  return NextResponse.json({ slots, meta: { source: "google-freebusy", timeMin, timeMax, reranked: true } });
 }
 
 
