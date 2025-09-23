@@ -128,7 +128,7 @@ export default function BookingLinksSettings() {
                   <button
                     type="button"
                     key={tz}
-                    className="w-full text-left px-3 py-2 hover:bg-gray-50"
+                    className="w-full text-left px-3 py-2 hover:bg-gray-50 active:bg-gray-100 cursor-pointer transition"
                     onClick={() => { setTimeZone(tz); setTzQuery(tz); setTzOpen(false); }}
                   >
                     {tz}

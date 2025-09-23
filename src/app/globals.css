@@ -24,3 +24,26 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@layer base {
+  a,
+  [role="link"],
+  .link {
+    transition: color 150ms ease, opacity 150ms ease, box-shadow 150ms ease;
+    cursor: pointer;
+  }
+  a:hover,
+  .link:hover {
+    text-decoration: underline;
+  }
+  a:active,
+  .link:active {
+    opacity: 0.85;
+  }
+  a:focus-visible,
+  .link:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.35);
+    border-radius: 4px;
+  }
+}
