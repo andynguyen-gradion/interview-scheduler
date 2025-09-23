@@ -16,10 +16,29 @@ export default async function Dashboard() {
   return (
     <div className="max-w-5xl mx-auto p-6 space-y-6">
       <h1 className="text-2xl font-semibold">Dashboard</h1>
-      <section className="grid grid-cols-3 gap-4">
+      <section className="grid grid-cols-4 gap-4">
         <Stat label="Time to schedule (median)" value={`${data.stats?.medianTimeToScheduleHrs ?? "-"} h`} />
         <Stat label="Reschedule rate" value={`${data.stats?.rescheduleRatePct ?? 0}%`} />
         <Stat label="Interviews last 7d" value={data.stats?.count7d ?? 0} />
+        <Stat label="Interviews last 30d" value={data.stats?.count30d ?? 0} />
+      </section>
+      <section className="grid grid-cols-2 gap-4">
+        <Stat label="Confirmed (30d)" value={data.stats?.confirmed30d ?? 0} />
+        <Stat label="Cancelled (30d)" value={data.stats?.cancelled30d ?? 0} />
+      </section>
+      <section>
+        <h2 className="text-xl font-medium mb-2">Recent interviews</h2>
+        <div className="divide-y border rounded">
+          {(data.recent || []).map((i: { id: string; createdAt: string; startAt: string; candidateName: string; status: string }) => (
+            <div key={i.id} className="p-3 flex items-center justify-between">
+              <div>
+                <div className="font-medium">{i.candidateName || "Candidate"}</div>
+                <div className="text-sm text-gray-600">Booked: {new Date(i.createdAt).toLocaleString()} → {new Date(i.startAt).toLocaleString()}</div>
+              </div>
+              <span className="text-sm">{i.status}</span>
+            </div>
+          ))}
+        </div>
       </section>
       <section>
         <h2 className="text-xl font-medium mb-2">Your booking links</h2>

@@ -19,6 +19,23 @@ export const authOptions: NextAuthOptions = {
       }
       return session;
     },
+    async signIn({ user, account, profile, email, credentials }) {
+      // Ensure org exists for new users using email domain
+      const u = await prisma.user.findUnique({ where: { id: user.id } });
+      if (!u) return true;
+      if (!u.orgId && u.email) {
+        const domain = u.email.split("@")[1]?.toLowerCase();
+        if (domain) {
+          const org = await prisma.organization.upsert({
+            where: { domain: domain },
+            update: {},
+            create: { name: domain, domain },
+          });
+          await prisma.user.update({ where: { id: u.id }, data: { orgId: org.id, role: "recruiter" } });
+        }
+      }
+      return true;
+    },
   },
   pages: {},
 };
