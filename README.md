@@ -32,7 +32,8 @@ App runs at http://localhost:3000
 
 Environment variables (.env)
 See `.env.example` for all variables. Required for end‑to‑end booking in later steps:
-- DATABASE_URL: Supabase Postgres connection string
+- DATABASE_URL: Supabase Postgres pooled connection (PgBouncer)
+- DIRECT_URL: Supabase direct connection (for Prisma migrations)
 - NEXTAUTH_URL: e.g. http://localhost:3000
 - NEXTAUTH_SECRET: `openssl rand -base64 32`
 - GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
@@ -43,6 +44,30 @@ Database & Prisma
 - After models are defined, run migrations:
 ```bash
 npx prisma migrate dev
+```
+
+Google OAuth setup (local)
+1) Create a Google Cloud project → OAuth consent screen: External (Testing), add tester emails
+2) Create OAuth Client ID (Web):
+   - Authorized redirect URIs: http://localhost:3000/api/auth/callback/google and http://localhost:3000/api/integrations/google/calendar/callback
+   - Authorized origins: http://localhost:3000
+3) Put client id/secret into `.env` for both Auth.js and Calendar (can reuse same client)
+4) Set scopes are requested by the app during connect
+
+Test Calendar free/busy (after connecting)
+1) Start app: `npm run dev`
+2) Sign in at `/api/auth/signin`
+3) Visit `/settings/integrations` → Connect Google Calendar
+4) Call freebusy endpoint:
+```bash
+curl -X POST http://localhost:3000/api/calendar/freebusy \
+  -H 'Content-Type: application/json' \
+  --cookie "next-auth.session-token=<your_session_token>" \
+  -d '{
+    "timeMin": "2025-01-01T09:00:00.000Z",
+    "timeMax": "2025-01-02T18:00:00.000Z",
+    "timeZone": "UTC"
+  }'
 ```
 
 Scripts
